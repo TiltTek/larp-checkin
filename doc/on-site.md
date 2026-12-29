@@ -7,16 +7,42 @@ answers in the order of the roster:
 
 | Method | Answer |
 |---|---|
-| `onSite()` | the participants still inside: the list the team calls when the game ends or the weather turns |
+| `onSite()` | the participants still inside and those to verify: the list the team calls when the game ends or the weather turns |
 | `attended(Role ...$roles)` | the participants who came in at least once, of the roles asked, of every role when none is named |
-| `presences()` | every participant, with their entries, whether they are inside and when they last came in |
+| `presences()` | every participant, with their entries, whether they are inside or to verify and when they last came in |
 
-Each answer is a list of `Presence`: the participant, the number of entries, whether they are inside and their last
-entry. A participant who left without being scanned out stays on the safety list: the team goes and looks rather than
-guesses. A roster holds 20 000 participants at most, each credential once; a larger one, or one that lists a
-credential twice, is refused.
+Each answer is a list of `Presence`: the participant, the number of entries, whether they are inside, their last entry
+and whether they are to verify. A participant who left without being scanned out stays on the safety list: the team goes
+and looks rather than guesses. A roster holds 20 000 participants at most, each credential once; a larger one, or one
+that lists a credential twice, is refused.
 
 The ledger keeps one attendance per credential: a game gives each participant a credential of its own.
+
+### A presence to verify
+
+`Presence::$toVerify` is true when the gates cannot say whether a participant is on the site:
+
+- a gate without a network sends its scans later, and their exit arrives after their return: the ledger has them outside
+  while they are on the site;
+- they are inside, and a gate refused their exit: their badge is revoked, or the checkpoint does not open to it. They may
+  have left all the same.
+
+The participant stays on the safety list, which your screen marks as to verify, until a scan settles it. The scans are
+never put back in order by their time: the clock of a device may be wrong.
+
+When such a participant comes in, nobody holds them back: the desk of `phil/checkin-bundle` warns the team, who looks at
+who came in, then confirms with a button. **Add the targets `toConfirm` and `confirm` to the page of each gate**, as the
+guide of the bundle shows, under "A presence to confirm" in its `doc/javascript.md`. Without them, the warning goes with
+the result, and the next scan replaces it.
+
+### What the gates must keep to
+
+- **The credential of the site is read at the gates of the site alone.** The ledger keeps one presence per credential,
+  whatever the checkpoint: an exit scanned at the door of a workshop takes the participant off the safety list while they
+  are on the site. Give the workshops credentials of their own, or scan no exit there.
+- **A badge printed again keeps the identifier of its credential**, and only its code changes. Under a new identifier,
+  the participant is missing from the list, and their exit is refused.
+- **An exit refused leaves the participant on the list**, to verify: the team at the gate notes whether they left.
 
 ## The experience award
 

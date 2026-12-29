@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a113768c9c599f7e6ce29d2bce42383cf45681f872ae768227d83af35c04da0 -->
+<!-- phil-dev source-sha256=96c2d9569ae26be8baa88a4fa623930a3c008d9815934788d3353896242e014d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `tilttek/larp-checkin` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.1.4-alpha - 2026-12-29
+
+### Modifié
+
+- Exige `phil/checkin` 0.4 et `phil/checkin-bundle` 0.6, et aucune plus ancienne : le premier dit quand une présence
+  est à vérifier, et le poste du second avertit l'équipe quand un tel participant entre. **Ajoutez les cibles `toConfirm`
+  et `confirm` à la page de vos portes** : voir [Une présence à vérifier](doc/fr/on-site.md#une-présence-à-vérifier).
+
+### Corrigé
+
+- La liste de sécurité garde un participant revenu avant que sa sortie, lue hors ligne, soit synchronisée :
+  `SiteRegister::onSite()` l'omettait alors qu'il était sur le terrain. `Presence::$toVerify` dit qu'il est à vérifier,
+  pour que l'écran le montre, et `Presence::mayBeOnSite()` est la règle de la liste.
+- Un participant à l'intérieur dont la sortie a été refusée, son badge révoqué ou la porte pas la sienne, est à vérifier
+  aussi : il est peut-être parti quand même.
+- `EntryRulebook`, `EntryRules` et `ExperienceAward` sont relus quel que soit l'ordre de leurs clés. Le `jsonb` de
+  PostgreSQL et le `JSON` de MySQL les rendent dans le leur, et la forme était refusée.
+- [Sur le terrain](doc/fr/on-site.md) dit ce que la liste de sécurité demande aux portes : le titre du terrain lu aux
+  portes du terrain seulement, son identifiant gardé quand un badge est réimprimé, et ce que l'équipe note d'une
+  sortie refusée.
 
 ## 0.1.3-alpha - 2026-12-26
 
